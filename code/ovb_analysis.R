@@ -20,6 +20,7 @@ R2s       <- c(0.01,0.05,0.1,0.2,0.3,0.4,0.5)
 dgp_m1 <- readRDS("output/dgp_m1_adml.rds")
 dgp_m2 <- readRDS("output/dgp_m2_adml.rds")
 dgp_m3 <- readRDS("output/dgp_m3_adml.rds")
+dgp_m4 <- readRDS("output/dgp_m4_adml.rds")
 
 
 png("output/coverage_plotn500.png", width=800, height=600, res=120)
@@ -55,8 +56,8 @@ lines(R2s, dgp_m1$res_cov[,10], type="b", pch=1, lwd=3, col="red")
 #        pch=c(1, 2, 3),
 #        bty="n")
 legend("bottomleft",
-       legend=c("OLS", "DML Lasso", "Double Lasso"),
-       col=c("blue", "red", "green"),
+       legend=c("OLS", "Double Lasso", "DML Lasso", "ADML Lasso" ),
+       col=c("blue", "pink", "green", "red" ),
        lwd=3,
        bty="n")
 dev.off()
@@ -110,7 +111,7 @@ dev.off()
 
 
 png("output/coverage_plotn5000.png", width=800, height=600, res=120)
-plot(range(R2s), c(0.5,0.96),
+plot(range(R2s), c(0.8,0.96),
      ylab="Coverage",
      xlab=expression(R^{2}),
      main="p=200, k=5, n = 5000",
@@ -127,6 +128,39 @@ lines(R2s, dgp_m3$res_cov[,9], type="b", pch=3, lwd=3, col="green")
 
 # ADML
 lines(R2s, dgp_m3$res_cov[,10], type="b", pch=3, lwd=3, col="red")
+
+# Legend for pch
+# legend("topright",
+#        legend=c("n=500", "n=1000", "n=5000"),
+#        pch=c(1, 2, 3),
+#        bty="n")
+legend("bottomleft",
+       legend=c("OLS", "Double Lasso", "DML Lasso", "ADML Lasso" ),
+       col=c("blue", "pink", "green", "red" ),
+       lwd=3,
+       bty="n")
+dev.off()
+
+
+
+png("output/coverage_plotn50000.png", width=800, height=600, res=120)
+plot(range(R2s), c(0.9,0.96),
+     ylab="Coverage",
+     xlab=expression(R^{2}),
+     main="p=200, k=5, n = 50000",
+     type="n")
+
+# Ols
+lines(R2s, dgp_m4$res_cov[,4],  type="b", pch=3, lwd=3, col="blue")
+
+# DoubleLasso
+lines(R2s, dgp_m4$res_cov[,1],  type="b", pch=3, lwd=3, col="pink")
+
+# DML
+lines(R2s, dgp_m4$res_cov[,9], type="b", pch=3, lwd=3, col="green")
+
+# ADML
+lines(R2s, dgp_m4$res_cov[,10], type="b", pch=3, lwd=3, col="red")
 
 # Legend for pch
 # legend("topright",
@@ -229,6 +263,34 @@ legend("topleft",
        bty="n")
 dev.off()
 
+
+
+png("output/bias_plotn50000.png", width=800, height=600, res=120)
+plot(range(R2s), c(0.014,0.02),
+     ylab="Bias",
+     xlab=expression(R^{2}),
+     main="p=200, k=5, n=50000",
+     type="n")
+
+
+# Ols
+lines(R2s, dgp_m4$res_bias[,4],  type="b", pch=1, lwd=3, col="blue")
+# Double Lasso
+lines(R2s, dgp_m4$res_bias[,1],  type="b", pch=1, lwd=3, col="pink")
+# DML
+lines(R2s, dgp_m4$res_bias[,9], type="b", pch=1, lwd=3, col="green")
+# ADML
+lines(R2s, dgp_m4$res_bias[,10], type="b", pch=1, lwd=3, col="red")
+
+# Legend for pch
+legend("topleft",
+       legend=c("OLS", "Double Lasso", "DML Lasso", "ADML Lasso" ),
+       col=c("blue", "pink", "green", "red" ),
+       lwd=3,
+       bty="n")
+dev.off()
+
+
 ################################################################################
 
 
@@ -297,7 +359,7 @@ png("output/sd_plotn5000.png", width=800, height=600, res=120)
 plot(range(R2s), c(0.0275,0.032),
      ylab="SE",
      xlab=expression(R^{2}),
-     main="p=200, k=5, n=1000",
+     main="p=200, k=5, n=5000",
      type="n")
 
 
@@ -317,6 +379,36 @@ legend("topleft",
        lwd=3,
        bty="n")
 dev.off()
+
+
+
+
+png("output/sd_plotn50000.png", width=800, height=600, res=120)
+plot(range(R2s), c(0.018,0.025),
+     ylab="SE",
+     xlab=expression(R^{2}),
+     main="p=200, k=5, n=50000",
+     type="n")
+
+
+# Ols
+lines(R2s, dgp_m4$res_sd[,4],  type="b", pch=1, lwd=3, col="blue")
+# Double Lasso
+lines(R2s, dgp_m4$res_sd[,1],  type="b", pch=1, lwd=3, col="pink")
+# DML
+lines(R2s, dgp_m4$res_sd[,9], type="b", pch=1, lwd=3, col="green")
+# ADML
+lines(R2s, dgp_m4$res_sd[,10], type="b", pch=1, lwd=3, col="red")
+
+# Legend for pch
+legend("topleft",
+       legend=c("OLS", "Double Lasso", "DML Lasso", "ADML Lasso" ),
+       col=c("blue", "pink", "green", "red" ),
+       lwd=3,
+       bty="n")
+dev.off()
+
+
 
 ################################################################################
 
@@ -387,7 +479,7 @@ png("output/biasse_plotn5000.png", width=800, height=600, res=120)
 plot(range(R2s), c(0.75,1),
      ylab="Bias/SE",
      xlab=expression(R^{2}),
-     main="p=200, k=5, n=1000",
+     main="p=200, k=5, n=5000",
      type="n")
 
 
@@ -408,6 +500,32 @@ legend("topleft",
        bty="n")
 dev.off()
 
+
+
+png("output/biasse_plotn50000.png", width=800, height=600, res=120)
+plot(range(R2s), c(0.75,1),
+     ylab="Bias/SE",
+     xlab=expression(R^{2}),
+     main="p=200, k=5, n=50000",
+     type="n")
+
+
+# Ols
+lines(R2s, dgp_m4$res_bias[,4]/dgp_m4$res_sd[,4],  type="b", pch=1, lwd=3, col="blue")
+# Double Lasso
+lines(R2s, dgp_m4$res_bias[,1]/dgp_m4$res_sd[,1],  type="b", pch=1, lwd=3, col="pink")
+# DML
+lines(R2s, dgp_m4$res_bias[,9]/dgp_m4$res_sd[,9], type="b", pch=1, lwd=3, col="green")
+# ADML
+lines(R2s, dgp_m4$res_bias[,10]/dgp_m4$res_sd[,10], type="b", pch=1, lwd=3, col="red")
+
+# Legend for pch
+legend("topleft",
+       legend=c("OLS", "Double Lasso", "DML Lasso", "ADML Lasso" ),
+       col=c("blue", "pink", "green", "red" ),
+       lwd=3,
+       bty="n")
+dev.off()
 
 
 ################################################################################

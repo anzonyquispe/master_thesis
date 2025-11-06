@@ -1099,9 +1099,19 @@ results<-rrr(args,type,Y,X,p0,D_LB,D_add,max_iter,dict,alpha_estimator,gamma_est
 library(DoubleML)
 library(mlr3)
 library(mlr3learners)
-df  <- fread("data/argentina2check.csv") 
+df  <- fread("data/argentina2check.csv") %>% select(-c(estimated_occupancy_l365d, estimated_revenue_l365d))
 learner = lrn("regr.cv_glmnet", s="lambda.min")
-X=df[, 3:ncol(df)] %>% select(-c(estimated_occupancy_l365d, estimated_revenue_l365d))
+
+names(df) <- make.names(names(df), unique = TRUE)
+outcome <- "pricelog"   # <-- replace with your outcome variable
+covars <- setdiff(names(df), outcome)
+f <- as.formula(paste(outcome, "~", paste(covars, collapse = " + ")))
+model <- lm(f, data = df)
+ols.coef.ar <- summary(model)$coefficients["host_is_superhost", c("Estimate", "Std. Error")][1]
+ols.se.ar <- summary(model)$coefficients["host_is_superhost", c("Estimate", "Std. Error")][2]
+
+
+X=df[, 3:ncol(df)] 
 dml_data_sim = double_ml_data_from_matrix(X=X, y=df$pricelog, d=df$host_is_superhost)
 ml_l_sim = learner$clone()
 ml_m_sim = learner$clone()
@@ -1138,13 +1148,24 @@ alpha_estimator=1
 gamma_estimator=1
 bias=0 #0 for unbiased or 1 for biased
 results.adml.ar <-rrr(args,type,Y,X,p0,D_LB,D_add,max_iter,dict,alpha_estimator,gamma_estimator,bias)
+adml.coef.ar <- results.adml.ar[3]
+adml.se.ar <- results.adml.ar[4]
 
 
 #################### Brazil ###################################################3
 
 learner = lrn("regr.cv_glmnet", s="lambda.min")
-df <- fread('data/brazil24012025.csv')
-X=df[, 3:ncol(df)] %>% select(-c(estimated_occupancy_l365d, estimated_revenue_l365d))
+df <- fread('data/brazil24012025.csv') %>% select(-c(estimated_occupancy_l365d, estimated_revenue_l365d))
+
+names(df) <- make.names(names(df), unique = TRUE)
+outcome <- "pricelog"   # <-- replace with your outcome variable
+covars <- setdiff(names(df), outcome)
+f <- as.formula(paste(outcome, "~", paste(covars, collapse = " + ")))
+model <- lm(f, data = df)
+ols.coef.br <- summary(model)$coefficients["host_is_superhost", c("Estimate", "Std. Error")][1]
+ols.se.br <- summary(model)$coefficients["host_is_superhost", c("Estimate", "Std. Error")][2]
+
+X=df[, 3:ncol(df)]
 dml_data_sim = double_ml_data_from_matrix(X=X, y=df$pricelog, d=df$host_is_superhost)
 ml_l_sim = learner$clone()
 ml_m_sim = learner$clone()
@@ -1181,15 +1202,26 @@ alpha_estimator=1
 gamma_estimator=1
 bias=0 #0 for unbiased or 1 for biased
 results.adml.br <-rrr(args,type,Y,X,p0,D_LB,D_add,max_iter,dict,alpha_estimator,gamma_estimator,bias)
+adml.coef.br <- results.adml.br[3]
+adml.se.br <- results.adml.br[4]
 
 
 
 
+################################################################################
+#################### Mexico ####################################################
 
-#################### Mexico ###################################################3
 learner = lrn("regr.cv_glmnet", s="lambda.min")
-df <- fread('data/mexico25012025.csv')
-X=df[, 3:ncol(df)] %>% select(-c(estimated_occupancy_l365d, estimated_revenue_l365d))
+df <- fread('data/mexico25012025.csv') %>% select(-c(estimated_occupancy_l365d, estimated_revenue_l365d))
+names(df) <- make.names(names(df), unique = TRUE)
+outcome <- "pricelog"   # <-- replace with your outcome variable
+covars <- setdiff(names(df), outcome)
+f <- as.formula(paste(outcome, "~", paste(covars, collapse = " + ")))
+model <- lm(f, data = df)
+ols.coef.mx <- summary(model)$coefficients["host_is_superhost", c("Estimate", "Std. Error")][1]
+ols.se.mx <- summary(model)$coefficients["host_is_superhost", c("Estimate", "Std. Error")][2]
+
+X=df[, 3:ncol(df)] 
 dml_data_sim = double_ml_data_from_matrix(X=X, y=df$pricelog, d=df$host_is_superhost)
 ml_l_sim = learner$clone()
 ml_m_sim = learner$clone()
@@ -1225,15 +1257,25 @@ alpha_estimator=1
 gamma_estimator=1
 bias=0 #0 for unbiased or 1 for biased
 results.adml.mx <-rrr(args,type,Y,X,p0,D_LB,D_add,max_iter,dict,alpha_estimator,gamma_estimator,bias)
+adml.coef.mx <- results.adml.mx[3]
+adml.se.mx <- results.adml.mx[4]
 
-
+################################################################################
 
 
 
 #################### NY ###################################################3
 learner = lrn("regr.cv_glmnet", s="lambda.min")
 df <- fread('data/newyork01032025.csv')
-X=df[, 3:ncol(df)] %>% select(-c(estimated_occupancy_l365d, estimated_revenue_l365d))
+names(df) <- make.names(names(df), unique = TRUE)
+outcome <- "pricelog"   # <-- replace with your outcome variable
+covars <- setdiff(names(df), outcome)
+f <- as.formula(paste(outcome, "~", paste(covars, collapse = " + ")))
+model <- lm(f, data = df)
+ols.coef.ny <- summary(model)$coefficients["host_is_superhost", c("Estimate", "Std. Error")][1]
+ols.se.ny <- summary(model)$coefficients["host_is_superhost", c("Estimate", "Std. Error")][2]
+
+X=df[, 3:ncol(df)]
 dml_data_sim = double_ml_data_from_matrix(X=X, y=df$pricelog, d=df$host_is_superhost)
 ml_l_sim = learner$clone()
 ml_m_sim = learner$clone()
@@ -1268,9 +1310,58 @@ alpha_estimator=1
 gamma_estimator=1
 bias=0 #0 for unbiased or 1 for biased
 results.adml.ny <-rrr(args,type,Y,X,p0,D_LB,D_add,max_iter,dict,alpha_estimator,gamma_estimator,bias)
+adml.coef.ny <- results.adml.ny[3]
+adml.se.ny <- results.adml.ny[4]
+
+n.ny <- nrow(fread('data/newyork01032025.csv'))
+n.mx <- nrow(fread('data/mexico25012025.csv'))
+n.br <- nrow(fread('data/brazil24012025.csv'))
+n.ar <- nrow(fread('data/argentina2check.csv'))
+ncol.ny <- ncol(fread('data/newyork01032025.csv'))-1
+ncol.mx <- ncol(fread('data/mexico25012025.csv'))-1
+ncol.br <- ncol(fread('data/brazil24012025.csv'))-1
+ncol.ar <- ncol(fread('data/argentina2check.csv'))-1
 
 
 
+  library(tibble)
+  library(knitr)
 
 
+results <- tribble(
+  ~row,  ~AR_OLS, ~AR_DML, ~AR_ADML,
+         ~BR_OLS, ~BR_DML, ~BR_ADML,
+         ~MX_OLS, ~MX_DML, ~MX_ADML,
+  ~NY_OLS, ~NY_DML, ~NY_ADML,
+  
+  "coef",
+  ols.coef.ar, dml.coef.ar,  adml.coef.ar,  
+  ols.coef.br, dml.coef.br,  adml.coef.br,  
+  ols.coef.mx, dml.coef.mx,  adml.coef.mx,  
+  ols.coef.ny, dml.coef.ny,  adml.coef.ny,  
+  
+  "se",
+  ols.se.ar, dml.se.ar,  adml.se.ar,  
+  ols.se.br, dml.se.br,  adml.se.br,  
+  ols.se.mx, dml.se.mx,  adml.se.mx,  
+  ols.se.ny, dml.se.ny,  adml.se.ny, 
+  "Observations",
+  n.ar, n.ar,  n.ar,  
+  n.br, n.br,  n.br,  
+  n.mx, n.mx,  n.mx,  
+  n.ny, n.ny,  n.ny, 
+  "Features",
+  ncol.ar, ncol.ar,  ncol.ar,  
+  ncol.br, ncol.br,  ncol.br,  
+  ncol.mx, ncol.mx,  ncol.mx,  
+  ncol.ny, ncol.ny,  ncol.ny, 
+)
+
+results[, 2:13] <- round(results[, 2:13],3)
+# --- Print nicely ---
+# --- Save LaTeX output ---
+latex_code <- kable(results, format = "latex", booktabs = TRUE,
+                    caption = "DML vs ADML Estimates (coef with SE)")
+
+writeLines(latex_code, "output/table_results_allcities.tex")
 
