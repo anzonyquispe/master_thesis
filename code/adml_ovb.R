@@ -697,6 +697,20 @@ get_stage1<-function(args,type,Y,X,p0,D_LB,D_add,max_iter,b,alpha_estimator = 1,
   #   return(predict(t.coef,c(1,z)))
   # } 
   
+  
+  # initial estimate
+  rho_hat0=solve(G_hat0,M_hat0)
+  rho_hat=c(rho_hat0,rep(0,p-ncol(G_hat0)))
+  beta_hat0=solve(G_hat0,N_hat0)
+  beta_hat=c(beta_hat0,rep(0,p-ncol(G_hat0)))
+  
+  # moments
+  MNG<-get_MNG(args,type,Y,X,b)
+  M_hat=MNG[[1]]
+  N_hat=MNG[[2]]
+  G_hat=MNG[[3]]
+  cv.glmnet(G_hat,M_hat,nfolds=5,intercept=FALSE)
+  
   t.coef <- rlasso(X, args$T,
                    intercept = TRUE,
                    penalty = list(homoscedastic = FALSE, X.dependent.lambda =FALSE, lambda.start = NULL, c = 1.1))$coefficients
